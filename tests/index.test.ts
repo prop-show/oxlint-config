@@ -19,15 +19,40 @@ test("presets 共享 categories 与 ignorePatterns", () => {
   }
 });
 
-test("typescript 在 base 之上补 TS 规则", () => {
-  expect(typescript.rules["no-debugger"]).toBe("error");
-  expect(typescript.rules["typescript/no-explicit-any"]).toBe("warn");
+test("base 统一插件并避免规则冲突", () => {
+  expect(base.plugins).toEqual(["oxc", "unicorn", "typescript", "import", "promise"]);
+  expect(base.rules["no-underscore-dangle"]).toBe("off");
+  expect(base.rules["import/no-unassigned-import"]).toBe("off");
+  expect(base.rules["no-unused-vars"]).toEqual([
+    "error",
+    {
+      args: "after-used",
+      argsIgnorePattern: "^_",
+      varsIgnorePattern: "^_",
+      caughtErrorsIgnorePattern: "^_",
+      destructuredArrayIgnorePattern: "^_",
+    },
+  ]);
 });
 
-test("react 开 react / jsx-a11y 插件并带上 hooks 规则", () => {
+test("typescript 在 base 之上补 TS 规则", () => {
+  expect(typescript.rules).toMatchObject(base.rules);
+  expect(typescript.rules["typescript/no-explicit-any"]).toBe("warn");
+  expect(typescript.rules["typescript/consistent-type-imports"]).toEqual([
+    "error",
+    { fixStyle: "separate-type-imports" },
+  ]);
+});
+
+test("react 继承 typescript 规则并避免误报与重复报错", () => {
   expect(react.plugins).toContain("react");
   expect(react.plugins).toContain("jsx-a11y");
+  expect(react.rules).toMatchObject(typescript.rules);
   expect(react.rules["react/rules-of-hooks"]).toBe("error");
+  expect(react.rules["react/react-in-jsx-scope"]).toBe("off");
+  expect(react.rules["react/hooks"]).toBe("off");
+  expect(react.rules["react/exhaustive-effect-dependencies"]).toBe("off");
+  expect(react.rules["jsx-a11y/click-events-have-key-events"]).toBe("warn");
 });
 
 test("vue 开 vue 插件", () => {
