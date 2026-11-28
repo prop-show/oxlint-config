@@ -4,4 +4,5 @@ export const ignorePatterns = [
   "**/migrations/**",
   "**/node_modules/**",
   "pnpm-lock.yaml",
+  "**/routeTree.gen.ts",
 ];
